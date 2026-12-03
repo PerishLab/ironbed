@@ -619,9 +619,9 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
 name = "locus"
-version = "0.27.0"
+version = "0.31.0"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "193542d4cfa2468eb5b63a8487c21c3535824e0f2db62d725a92601b249d45c5"
+checksum = "7f9487bf669e84020be47b51ef669a12c126d38b9592d43fdbde3ad999365b7f"
 dependencies = [
  "getrandom 0.3.4",
  "locus-macro",
@@ -637,9 +637,9 @@ dependencies = [
 
 [[package]]
 name = "locus-macro"
-version = "0.27.0"
+version = "0.31.0"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "003fe2dc32640cfef2f776cb838649b2c078900e1af0721053b53888f8026bee"
+checksum = "1026e943bcad484ef42fd2bb1b285e64ca1e59637e34d15a7aae9e84f7d95114"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -726,9 +726,9 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "plumb"
-version = "0.166.0"
+version = "0.173.0"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "2f543830af92249dcdb178f4ae5c8ee0afa8ff3ff573394f7a16f01f77822d98"
+checksum = "081af0aa5f716abbc3f6ea707891a521f7682f4ca7bc3cd2195b427d8162bd0c"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -754,9 +754,9 @@ dependencies = [
 
 [[package]]
 name = "plumb-macro"
-version = "0.166.0"
+version = "0.173.0"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "de672d18a7b79f8c1be6baa78cd666d6231d0b8ed87c398ca53cc36d0f57de1b"
+checksum = "58f9b9be2a20f2c17822a9f6cbdec923186bf17d66c102c03575c150aa156b99"
 dependencies = [
  "proc-macro2",
  "quote",
