@@ -1,8 +1,8 @@
 #![cfg(unix)]
 
-#[path = "hardrig/model.rs"]
+#[path = "probe/model.rs"]
 mod model;
-#[path = "hardrig/server.rs"]
+#[path = "probe/server.rs"]
 mod server;
 
 use serde_json::{Value, json};

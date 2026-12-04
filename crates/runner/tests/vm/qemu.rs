@@ -43,7 +43,7 @@ impl Qemu {
             require(tool);
         }
         assert!(input.image.is_file(), "VM image must exist");
-        assert!(input.hardrig.is_file(), "Hardrig binary must exist");
+        assert!(input.probe.is_file(), "Hardrig binary must exist");
         assert!(
             !input.source.is_empty(),
             "VM image source must not be empty"
@@ -52,7 +52,7 @@ impl Qemu {
         let base = input.image.canonicalize().expect("VM image");
         let image = sha256(&base);
         assert_eq!(image, input.digest, "VM image digest");
-        let seal = sha256(input.hardrig);
+        let seal = sha256(input.probe);
         let code = PathBuf::from("/usr/share/OVMF/OVMF_CODE_4M.fd");
         assert!(code.is_file(), "OVMF code must exist");
         let root = tempfile::tempdir().expect("VM rehearsal");
@@ -121,9 +121,9 @@ impl Qemu {
                 .arg(&overlay),
             "root overlay",
         );
-        let userdata = seat.path().join("user-data");
+        let user = seat.path().join("user-data");
         let metadata = seat.path().join("meta-data");
-        fs::write(&userdata, cloud(name, action)).expect("cloud user data");
+        fs::write(&user, cloud(name, action)).expect("cloud user data");
         fs::write(
             &metadata,
             format!("instance-id: ironbed-{name}\nlocal-hostname: ironbed-{name}\n"),
@@ -133,7 +133,7 @@ impl Qemu {
         command(
             Command::new("cloud-localds")
                 .arg(&seed)
-                .arg(&userdata)
+                .arg(&user)
                 .arg(&metadata),
             "cloud seed",
         );

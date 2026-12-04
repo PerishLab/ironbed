@@ -121,7 +121,7 @@ fn started(attempt: &Attempt, seat: &Seat, observed: &str) -> Value {
 fn finished(
     attempt: &str,
     status: std::process::ExitStatus,
-    drain: &report::Drain,
+    drain: &report::Evidence,
     artifacts: &artifact::Outcome,
 ) -> Value {
     json!({
@@ -154,7 +154,7 @@ fn finished(
     })
 }
 
-fn signal(drain: &report::Drain) -> Option<Value> {
+fn signal(drain: &report::Evidence) -> Option<Value> {
     drain.signalled.then(|| {
         json!({
             "signal": "kill",

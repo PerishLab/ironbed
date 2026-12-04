@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 const TICK: Duration = Duration::from_millis(20);
 
-pub(super) struct Drain {
+pub(super) struct Evidence {
     pub(super) sequence: u64,
     pub(super) kept: Count,
     pub(super) lost: Count,
@@ -122,7 +122,7 @@ impl<'a, W: Write> Reporter<'a, W> {
         child: &mut Child,
         timeout: Duration,
         limit: u64,
-    ) -> Result<Drain, String> {
+    ) -> Result<Evidence, String> {
         self.limit = limit;
         let mut state = State::new(timeout);
         let mut done = 0_u8;
@@ -143,7 +143,7 @@ impl<'a, W: Write> Reporter<'a, W> {
                 }
             }
         }
-        Ok(Drain {
+        Ok(Evidence {
             sequence: self.sequence,
             kept: self.kept,
             lost: self.lost,
