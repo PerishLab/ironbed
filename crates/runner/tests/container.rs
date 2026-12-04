@@ -6,11 +6,11 @@ mod docker;
 mod frame;
 #[path = "container/instance.rs"]
 mod instance;
-#[path = "hardrig/model.rs"]
+#[path = "probe/model.rs"]
 mod model;
 #[path = "support/provider.rs"]
 mod provider;
-#[path = "hardrig/server.rs"]
+#[path = "probe/server.rs"]
 mod server;
 
 use docker::Docker;

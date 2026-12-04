@@ -14,7 +14,7 @@ pub(super) struct Descriptor<'a> {
 pub(super) fn pack(media: &Path, input: &Input<'_>) {
     let root = tempfile::tempdir().expect("VM media");
     fs::copy(env!("CARGO_BIN_EXE_ironbed"), root.path().join("ironbed")).expect("Ironbed media");
-    fs::copy(input.hardrig, root.path().join("hardrig")).expect("Hardrig media");
+    fs::copy(input.probe, root.path().join("hardrig")).expect("Hardrig media");
     let mut ca = fs::read("/etc/ssl/certs/ca-certificates.crt").expect("host CA");
     ca.push(b'\n');
     ca.extend(fs::read(input.cert).expect("rehearsal CA"));

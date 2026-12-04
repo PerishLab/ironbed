@@ -6,13 +6,13 @@ mod frame;
 mod guest;
 #[path = "vm/media.rs"]
 mod media;
-#[path = "hardrig/model.rs"]
+#[path = "probe/model.rs"]
 mod model;
 #[path = "support/provider.rs"]
 mod provider;
 #[path = "vm/qemu.rs"]
 mod qemu;
-#[path = "hardrig/server.rs"]
+#[path = "probe/server.rs"]
 mod server;
 #[path = "vm/tls.rs"]
 mod tls;
@@ -46,7 +46,7 @@ struct Input<'a> {
     image: &'a Path,
     source: &'a str,
     digest: &'a str,
-    hardrig: &'a Path,
+    probe: &'a Path,
     origin: &'a str,
     model: &'a Path,
     state: &'a Path,
@@ -71,8 +71,7 @@ impl Lab {
         let image = PathBuf::from(std::env::var_os("IRONBED_VM_IMAGE").expect("VM image"));
         let source = std::env::var("IRONBED_VM_IMAGE_SOURCE").expect("VM image source");
         let digest = std::env::var("IRONBED_VM_IMAGE_SHA256").expect("VM image digest");
-        let hardrig =
-            PathBuf::from(std::env::var_os("IRONBED_HARDRIG_BIN").expect("Hardrig binary"));
+        let probe = PathBuf::from(std::env::var_os("IRONBED_HARDRIG_BIN").expect("Hardrig binary"));
         let origin = std::env::var("IRONBED_HARDRIG_SOURCE").expect("Hardrig source identity");
         let service = tempfile::tempdir().expect("service root");
         let (sshd, port, user) = sshd(service.path());
@@ -89,7 +88,7 @@ impl Lab {
             image: &image,
             source: &source,
             digest: &digest,
-            hardrig: &hardrig,
+            probe: &probe,
             origin: &origin,
             model: desired.path(),
             state: &state,

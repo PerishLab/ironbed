@@ -7,7 +7,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-struct Context<'a> {
+struct Setup<'a> {
     script: &'a Path,
     source: &'a str,
     digest: &'a str,
@@ -27,7 +27,7 @@ fn setup() {
     );
     let fixture = tempfile::tempdir().expect("fixture");
     prepare(fixture.path());
-    let context = Context {
+    let setup = Setup {
         script: &script,
         source: &source,
         digest: &digest,
@@ -37,7 +37,7 @@ fn setup() {
         let scratch = tempfile::tempdir().expect("scratch");
         let retired = scratch.path().to_path_buf();
         let target = tempfile::tempdir().expect("artifact target");
-        let frames = launch(&context, scratch.path(), target.path());
+        let frames = launch(&setup, scratch.path(), target.path());
         let install = scratch
             .path()
             .join("temp/setup-binary/probe/beta/v1.2.3-beta.4");
@@ -75,10 +75,10 @@ fn setup() {
             .as_array()
             .and_then(|resources| resources.iter().find(|item| item["id"] == "action"))
             .expect("action resource");
-        assert_eq!(action["digest"], context.digest);
+        assert_eq!(action["digest"], setup.digest);
         assert_eq!(
             action["source"],
-            format!("git:{}:setup-binary/install.sh", context.source)
+            format!("git:{}:setup-binary/install.sh", setup.source)
         );
         let finished = frames.last().expect("finished frame");
         assert_eq!(finished["process"]["success"], true);
@@ -112,12 +112,12 @@ fn exact(root: &Path, expected: &str) {
 fn prepare(root: &Path) {
     let bin = root.join("bin");
     fs::create_dir(&bin).expect("fixture bin");
-    let manager = root.join("manager.sh");
+    let probe = root.join("manager.sh");
     fs::write(
-        &manager,
+        &probe,
         "#!/usr/bin/env sh\nset -eu\nmkdir -p \"$PROBE_INSTALL_ROOT\" \"$PROBE_LOCAL_BIN_DIR\"\nprintf 'channel=%s\\nversion=%s\\ninstall=%s\\nbin=%s\\n' \"$PROBE_CHANNEL\" \"$PROBE_VERSION\" \"$PROBE_INSTALL_ROOT\" \"$PROBE_LOCAL_BIN_DIR\" > \"$MANAGER_CALL\"\n",
     )
-    .expect("fixture manager");
+    .expect("fixture probe");
     let curl = bin.join("curl");
     plumb::testing::executable(
         &curl,
@@ -130,7 +130,7 @@ fn prepare(root: &Path) {
     .expect("fixture seal");
 }
 
-fn launch(context: &Context<'_>, scratch: &Path, target: &Path) -> Vec<Value> {
+fn launch(setup: &Setup<'_>, scratch: &Path, target: &Path) -> Vec<Value> {
     let binary = env!("CARGO_BIN_EXE_ironbed");
     let seat = scratch.join("seat.json");
     let temp = scratch.join("temp");
@@ -159,12 +159,12 @@ fn launch(context: &Context<'_>, scratch: &Path, target: &Path) -> Vec<Value> {
                     {"id": "shell", "path": "/bin/sh", "class": "read_only"},
                     {
                         "id": "action",
-                        "path": context.script,
+                        "path": setup.script,
                         "class": "read_only",
-                        "digest": context.digest,
-                        "source": format!("git:{}:setup-binary/install.sh", context.source)
+                        "digest": setup.digest,
+                        "source": format!("git:{}:setup-binary/install.sh", setup.source)
                     },
-                    {"id": "fixture", "path": context.fixture, "class": "read_only"},
+                    {"id": "fixture", "path": setup.fixture, "class": "read_only"},
                     {"id": "scratch", "path": scratch, "class": "temporary"},
                     {"id": "artifact", "path": target, "class": "artifact"}
                 ]
@@ -190,25 +190,25 @@ fn launch(context: &Context<'_>, scratch: &Path, target: &Path) -> Vec<Value> {
         }],
         "process": {
             "program": "/bin/sh",
-            "args": [context.script],
+            "args": [setup.script],
             "cwd": scratch,
             "env": {
                 "HOME": home,
                 "RUNNER_TEMP": temp,
                 "GITHUB_PATH": scratch.join("github-path"),
-                "PATH": format!("{}/bin:{}", context.fixture.display(), std::env::var("PATH").unwrap()),
+                "PATH": format!("{}/bin:{}", setup.fixture.display(), std::env::var("PATH").unwrap()),
                 "PERISH_SETUP_PRODUCT": "probe",
                 "PERISH_SETUP_CHANNEL": "beta",
                 "PERISH_SETUP_VERSION": "v1.2.3-beta.4",
                 "MANAGER_CALL": scratch.join("manager-call"),
-                "FAKE_MANAGER": context.fixture.join("manager.sh"),
-                "FAKE_SEAL": context.fixture.join("seal.json")
+                "FAKE_MANAGER": setup.fixture.join("manager.sh"),
+                "FAKE_SEAL": setup.fixture.join("seal.json")
             }
         },
         "limits": {
             "timeout_ms": 5_000,
             "output_bytes": 1_048_576,
-            "artifact_bytes": fs::metadata(context.fixture.join("seal.json")).unwrap().len()
+            "artifact_bytes": fs::metadata(setup.fixture.join("seal.json")).unwrap().len()
         }
     });
     let mut child = Command::new(binary)

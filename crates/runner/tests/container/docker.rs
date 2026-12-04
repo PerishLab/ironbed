@@ -23,8 +23,8 @@ pub(super) struct Running {
 pub(super) struct Docker {
     image: String,
     digest: String,
-    ironbed: PathBuf,
-    hardrig: PathBuf,
+    binary: PathBuf,
+    probe: PathBuf,
     pub(super) seal: String,
     pub(super) origin: String,
     pub(super) user: String,
@@ -34,21 +34,20 @@ impl Docker {
     pub(super) fn new(state: &Path) -> Self {
         let image = std::env::var("IRONBED_CONTAINER_IMAGE").expect("container image");
         let digest = digest(&image);
-        let ironbed = PathBuf::from(env!("CARGO_BIN_EXE_ironbed"))
+        let binary = PathBuf::from(env!("CARGO_BIN_EXE_ironbed"))
             .canonicalize()
             .expect("Ironbed binary");
-        let hardrig =
-            PathBuf::from(std::env::var_os("IRONBED_HARDRIG_BIN").expect("Hardrig binary"))
-                .canonicalize()
-                .expect("Hardrig binary");
-        let seal = sha256(&hardrig);
+        let probe = PathBuf::from(std::env::var_os("IRONBED_HARDRIG_BIN").expect("Hardrig binary"))
+            .canonicalize()
+            .expect("Hardrig binary");
+        let seal = sha256(&probe);
         let origin = std::env::var("IRONBED_HARDRIG_SOURCE").expect("Hardrig source identity");
         let owner = fs::metadata(state).expect("state metadata");
         Self {
             image,
             digest,
-            ironbed,
-            hardrig,
+            binary,
+            probe,
             seal,
             origin,
             user: format!("{}:{}", owner.uid(), owner.gid()),
@@ -117,8 +116,8 @@ impl Docker {
         )
         .expect("seat");
         descriptor.flush().expect("seat");
-        let ironbed = mount(&self.ironbed, "/dut/ironbed", true);
-        let hardrig = mount(&self.hardrig, "/dut/hardrig", true);
+        let binary = mount(&self.binary, "/dut/ironbed", true);
+        let probe = mount(&self.probe, "/dut/hardrig", true);
         let ca = mount(
             Path::new("/etc/ssl/certs/ca-certificates.crt"),
             "/dut/ca.pem",
@@ -141,7 +140,7 @@ impl Docker {
         ]);
         command.args(["--name", instance.name()]);
         let mut child = command
-            .args(["--mount", &ironbed, "--mount", &hardrig, "--mount", &ca])
+            .args(["--mount", &binary, "--mount", &probe, "--mount", &ca])
             .args(["--mount", &model, "--mount", &state, "--mount", &grant])
             .args(["--mount", &seat])
             .args(["--workdir", "/model", "--entrypoint", "/dut/ironbed"])
