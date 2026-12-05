@@ -17,10 +17,6 @@ note = "Committed inert Runseal resources."
 name = ["Cargo.toml", "Cargo.lock"]
 note = "Rust workspace anchors."
 
-[[layout.file]]
-name = ["ARCHITECTURE.md"]
-note = "The architecture document derived and affirmed beside the implementation."
-
 [identity]
 ns = "ironbed"
 
@@ -41,8 +37,3 @@ packages = ["ironbed-proto"]
 strategy = "agent"
 source = [{ path = ".", seal = "fd2931c3b784d6d0c9f9e7d2a63e5d448a8dc50c2d467d9093617ec864b0f7e5" }]
 target-seal = "dd31fcfa6d62fba145491719175752b7eb2c659ccb882ccd04d26487cf0a0384"
-
-[[document]]
-strategy = "architecture"
-source = [{ path = ".", seal = "fd2931c3b784d6d0c9f9e7d2a63e5d448a8dc50c2d467d9093617ec864b0f7e5" }]
-target-seal = "f88e6cf83eeaf0a7b99a2ee3daf4966044685a71194839af2ee9927f1b1cbe1d"
